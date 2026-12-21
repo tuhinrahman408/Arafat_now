@@ -96,8 +96,8 @@
 "use strict";
 // ============ SETTINGS (edit these) ============
 const CFG = {
-  PHOTO: "assets/photo.jpg",          // your photo, same folder as index.html
-  VIDEO: "assets/video.mp4",          // your video; set to "" to skip the video
+  PHOTO: "./assets/photo.jpg",         // photo inside the assets folder
+  VIDEO: "./assets/video.mp4",        // video inside the assets folder; set to "" to skip
   PHRASE: "ILOVEYOUMYDEARANU", // letters repeat across the picture
   MAX_COLS: 200,               // more = clearer picture (heavier)
   MAX_CELLS: 45000,            // safety cap for slow phones
@@ -459,9 +459,9 @@ loadPhoto();
       text: "Every smile, every conversation, and every memory with you means more than words can say." },
     { title: "Before I Ask You...",
       text: "I have a few memories and little things I want to share with you.\\nLet's take a look together. ❤️" },
-    { image: "assets/screenshort1.jpg", name: "something" },
-    { image: "assets/screenshort2.jpg", name: "moreSomething" },
-    { image: "assets/screenshort3.jpg", name: "anotherSomething" }
+    { image: "./assets/screenshort1.jpg", name: "Screenshot 1" },
+    { image: "./assets/screenshort2.jpg", name: "Screenshot 2" },
+    { image: "./assets/screenshort3.jpg", name: "Screenshot 3" }
   ];
   let slideIndex = 0;
 
@@ -469,10 +469,23 @@ loadPhoto();
     const slide = slides[slideIndex];
     storyCard.innerHTML = `
       <h2>${slide.title || slide.name}</h2>
-      ${slide.text ? `<p>${slide.text}</p>` : `<img class="shot" src="${slide.image}" alt="${slide.name}" onerror="this.alt='Add ${slide.name} at ${slide.image}';this.style.minHeight='120px';this.style.borderStyle='dashed';">`}
+      ${slide.text ? `<p>${slide.text}</p>` : `<img class="shot" src="${slide.image}" alt="${slide.name}">`}
       <div class="story-actions">
         <button class="story-btn" id="nextStoryBtn">Next ➜</button>
       </div>`;
+    const storyImage = storyCard.querySelector(".shot");
+    if (storyImage) {
+      storyImage.addEventListener("error", () => {
+        storyImage.alt = `Image not found: ${slide.image}`;
+        storyImage.style.minHeight = "120px";
+        storyImage.style.borderStyle = "dashed";
+        const errorMessage = document.createElement("p");
+        errorMessage.style.color = "#ff9abb";
+        errorMessage.style.fontSize = "14px";
+        errorMessage.textContent = `Image file not found. Check this path on GitHub: ${slide.image}`;
+        storyImage.insertAdjacentElement("afterend", errorMessage);
+      }, { once: true });
+    }
     document.getElementById("nextStoryBtn").addEventListener("click", () => {
       slideIndex++;
       if (slideIndex < slides.length) showStorySlide();
